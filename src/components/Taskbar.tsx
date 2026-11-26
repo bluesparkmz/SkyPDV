@@ -110,20 +110,20 @@ export function Taskbar({ onStartClick, isStartOpen, currentScreen, onNavigate }
             className={`taskbar-icon group shrink-0 relative flex items-center justify-center ${item.active ? "active" : ""}`}
             aria-label={item.title}
           >
-            {/* Half-circle (50% coin) container rising from top on hover */}
+            {/* Half-circle: same width as button, anchored at top of taskbar, slides up on hover */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 w-14 h-7 rounded-t-full bg-card border-2 border-b-0 border-primary/50 shadow-[0_-6px_16px_rgba(79,70,229,0.2)] opacity-0 scale-50 origin-bottom transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-100"
+              className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-0 w-10 h-5 rounded-t-full bg-card border-2 border-b-0 border-primary/60 opacity-0 -translate-y-2 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:translate-y-0"
             />
             {/* Floating label above the half-circle */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-md bg-slate-900 dark:bg-slate-800 text-white text-[11px] font-medium shadow-md opacity-0 translate-y-1 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:translate-y-0 z-20"
+              className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-7 whitespace-nowrap px-2.5 py-0.5 rounded-md bg-slate-900 dark:bg-slate-800 text-white text-[11px] font-medium shadow-md opacity-0 translate-y-1 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:translate-y-0 z-20"
             >
               {item.title}
             </span>
-            {/* Icon that scales up and lifts into the half-circle */}
-            <span className="relative z-10 flex items-center justify-center transition-all duration-200 ease-out group-hover:scale-[1.35] group-hover:-translate-y-2.5 group-hover:text-primary">
+            {/* Icon that scales up and lifts on hover */}
+            <span className="relative z-10 flex items-center justify-center transition-all duration-200 ease-out group-hover:scale-[1.3] group-hover:-translate-y-2 group-hover:text-primary">
               {item.content}
             </span>
           </button>
