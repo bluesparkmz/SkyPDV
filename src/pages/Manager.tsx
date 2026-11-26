@@ -233,7 +233,7 @@ export default function ManagerPage() {
 
   return (
     <div className="min-h-screen bg-[#F7F6FB]">
-      <header className="border-b border-border/80 bg-white/90 backdrop-blur">
+      <header className="border-b border-border/80 bg-card/90 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-4 sm:px-6">
           <Link to="/" className="text-lg font-bold text-primary">
             SkyPDV
@@ -272,25 +272,25 @@ export default function ManagerPage() {
         </div>
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-border/70 bg-white px-5 py-4">
+          <div className="rounded-2xl border border-border/70 bg-card px-5 py-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Terminais</p>
             <p className="mt-2 text-3xl font-bold">{overview?.total_terminals ?? "—"}</p>
           </div>
-          <div className="rounded-2xl border border-border/70 bg-white px-5 py-4">
+          <div className="rounded-2xl border border-border/70 bg-card px-5 py-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Activos</p>
             <p className="mt-2 text-3xl font-bold">{overview?.active_terminals ?? "—"}</p>
           </div>
-          <div className="rounded-2xl border border-border/70 bg-white px-5 py-4">
+          <div className="rounded-2xl border border-border/70 bg-card px-5 py-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Trial</p>
             <p className="mt-2 text-3xl font-bold">{overview?.trial ?? "—"}</p>
           </div>
-          <div className="rounded-2xl border border-border/70 bg-white px-5 py-4">
+          <div className="rounded-2xl border border-border/70 bg-card px-5 py-4">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Suspensos</p>
             <p className="mt-2 text-3xl font-bold">{overview?.suspended ?? "—"}</p>
           </div>
         </section>
 
-        <section className="mt-8 rounded-2xl border border-border/70 bg-white">
+        <section className="mt-8 rounded-2xl border border-border/70 bg-card">
           <div className="flex flex-col gap-3 border-b border-border/70 p-4 sm:flex-row sm:items-center">
             <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

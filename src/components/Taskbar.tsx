@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTheme } from "next-themes";
 import {
   Desktop24Regular,
   Box24Regular,
@@ -13,6 +14,8 @@ import {
   Wrench24Regular,
   Food24Regular,
   ArrowImport24Regular,
+  WeatherMoon24Regular,
+  WeatherSunny24Regular,
 } from "@fluentui/react-icons";
 import { Screen } from "@/types/screen";
 
@@ -39,6 +42,8 @@ const taskbarApps: { screen: Screen; icon: React.FC<React.SVGProps<SVGSVGElement
 
 export function Taskbar({ onStartClick, isStartOpen, currentScreen, onNavigate }: TaskbarProps) {
   const [currentTime, setCurrentTime] = useState(new Date());
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -95,7 +100,7 @@ export function Taskbar({ onStartClick, isStartOpen, currentScreen, onNavigate }
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 h-12 bg-white md:bg-taskbar flex items-center justify-center px-2 md:px-3 z-50 mx-2 mb-2 md:mx-0 md:mb-0 rounded-xl md:rounded-none shadow-lg md:shadow-none overflow-visible">
+    <div className="fixed bottom-0 left-0 right-0 h-12 bg-card text-foreground border-t border-border/60 flex items-center justify-center px-2 md:px-3 z-50 mx-2 mb-2 md:mx-0 md:mb-0 rounded-xl md:rounded-none shadow-lg md:shadow-none overflow-visible">
       {/* Center icons */}
       <div className="flex items-center gap-0.5 md:gap-1 bg-white/5 rounded-lg px-1 md:px-2 py-1 overflow-x-auto md:overflow-visible max-w-full">
         {items.map((item) => (
@@ -108,12 +113,12 @@ export function Taskbar({ onStartClick, isStartOpen, currentScreen, onNavigate }
             {/* Half-circle (50% coin) container rising from top on hover */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 w-12 h-6 rounded-t-full bg-white md:bg-taskbar border border-b-0 border-black/10 dark:border-white/15 shadow-[0_-4px_12px_rgba(0,0,0,0.1)] opacity-0 scale-50 origin-bottom transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-100"
+              className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 w-12 h-6 rounded-t-full bg-card border border-b-0 border-border/80 shadow-[0_-4px_12px_rgba(0,0,0,0.12)] opacity-0 scale-50 origin-bottom transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-100"
             />
             {/* Floating label above the half-circle */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-medium shadow-md opacity-0 translate-y-1 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:translate-y-0 z-20"
+              className="pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-md bg-slate-900 dark:bg-slate-800 text-white text-[11px] font-medium shadow-md opacity-0 translate-y-1 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:translate-y-0 z-20"
             >
               {item.title}
             </span>
@@ -126,13 +131,22 @@ export function Taskbar({ onStartClick, isStartOpen, currentScreen, onNavigate }
       </div>
 
       {/* Right section - System tray */}
-      <div className="absolute right-2 md:right-3 hidden md:flex items-center gap-1 md:gap-3 text-taskbar-foreground text-xs">
-        <div className="hidden sm:flex items-center gap-2 px-2 py-1 rounded hover:bg-white/10 cursor-pointer text-base">
+      <div className="absolute right-2 md:right-3 hidden md:flex items-center gap-1 md:gap-2 text-foreground text-xs">
+        <button
+          type="button"
+          onClick={() => setTheme(isDark ? "light" : "dark")}
+          title={isDark ? "Mudar para tema claro" : "Mudar para tema escuro"}
+          aria-label="Alternar tema"
+          className="flex items-center justify-center p-1.5 rounded hover:bg-muted transition-colors"
+        >
+          {isDark ? <WeatherSunny24Regular className="w-4 h-4 text-amber-400" /> : <WeatherMoon24Regular className="w-4 h-4" />}
+        </button>
+        <div className="hidden sm:flex items-center gap-2 px-2 py-1 rounded hover:bg-muted cursor-pointer text-base">
           <Person24Regular className="w-4 h-4" />
         </div>
-        <div className="flex flex-col items-end px-1 md:px-2 py-1 rounded hover:bg-white/10 cursor-pointer">
+        <div className="flex flex-col items-end px-1 md:px-2 py-1 rounded hover:bg-muted cursor-pointer">
           <span className="font-medium text-[10px] md:text-xs">{formatTime(currentTime)}</span>
-          <span className="text-taskbar-foreground/70 text-[9px] md:text-xs hidden sm:block">{formatDate(currentTime)}</span>
+          <span className="text-muted-foreground text-[9px] md:text-xs hidden sm:block">{formatDate(currentTime)}</span>
         </div>
       </div>
     </div>

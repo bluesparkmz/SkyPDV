@@ -38,7 +38,7 @@ export function ProductImage({
     const imageUrl = getImageUrl(image);
     if (imageUrl) {
       return (
-        <div className={cn(sizeClass.image, sizeClass.rounded, "overflow-hidden bg-gray-100 flex-shrink-0", className)}>
+        <div className={cn(sizeClass.image, sizeClass.rounded, "overflow-hidden bg-muted flex-shrink-0", className)}>
           <img
             src={imageUrl}
             alt={alt}
