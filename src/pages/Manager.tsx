@@ -19,6 +19,7 @@ import {
   getManagerOverview,
   listManagerTerminals,
   markManagerInvoicePaid,
+  setManagerBillingParent,
   updateManagerTerminal,
   type ManagerBillingOptions,
   type ManagerInvoice,
@@ -67,6 +68,9 @@ export default function ManagerPage() {
   const [invoiceMonths, setInvoiceMonths] = useState(1);
   const [invoiceBusy, setInvoiceBusy] = useState(false);
   const [lastInvoice, setLastInvoice] = useState<ManagerInvoice | null>(null);
+  const [linkTerminal, setLinkTerminal] = useState<ManagerTerminal | null>(null);
+  const [linkParentId, setLinkParentId] = useState<string>("");
+  const [linkBusy, setLinkBusy] = useState(false);
 
   const loadData = useCallback(
     async (overrides: { q?: string; subFilter?: SubFilter; offset?: number } = {}) => {
@@ -129,6 +133,12 @@ export default function ManagerPage() {
   }
 
   async function openInvoice(terminal: ManagerTerminal) {
+    if (terminal.billing_parent_terminal_id) {
+      setError(
+        `«${terminal.name}» é cobrada na conta principal «${terminal.billing_parent_name || `#${terminal.billing_parent_terminal_id}`}». Cobra essa conta.`,
+      );
+      return;
+    }
     setInvoiceTerminal(terminal);
     setLastInvoice(null);
     setInvoicePlan("basic");
@@ -141,6 +151,55 @@ export default function ManagerPage() {
       setError(cause instanceof Error ? cause.message : "Falha ao carregar opções de cobrança");
     }
   }
+
+  function openLinkBilling(terminal: ManagerTerminal) {
+    setLinkTerminal(terminal);
+    setLinkParentId(terminal.billing_parent_terminal_id ? String(terminal.billing_parent_terminal_id) : "");
+  }
+
+  async function saveBillingLink() {
+    if (!linkTerminal) return;
+    setLinkBusy(true);
+    setError(null);
+    try {
+      const parentId = linkParentId.trim() ? Number(linkParentId) : null;
+      if (parentId != null && Number.isNaN(parentId)) {
+        throw new Error("ID da conta principal inválido");
+      }
+      const updated = await setManagerBillingParent(linkTerminal.id, parentId);
+      setItems((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      setLinkTerminal(null);
+      await loadData();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Falha ao associar cobrança");
+    } finally {
+      setLinkBusy(false);
+    }
+  }
+
+  async function clearBillingLink(terminal: ManagerTerminal) {
+    setBusyId(terminal.id);
+    setError(null);
+    try {
+      const updated = await setManagerBillingParent(terminal.id, null);
+      setItems((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      await loadData();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Falha ao remover associação");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const invoiceUnit =
+    invoicePlan === "pro"
+      ? billingOptions?.plans.pro.amount_mzn ?? 1950
+      : billingOptions?.plans.basic.amount_mzn ?? 1300;
+  const invoiceGroupSize = 1 + (invoiceTerminal?.billing_children_count || 0);
+  const invoicePreviewTotal = invoiceUnit * invoiceMonths * invoiceGroupSize;
+  const mainAccountOptions = items.filter(
+    (item) => !item.billing_parent_terminal_id && item.id !== linkTerminal?.id,
+  );
 
   async function createInvoice() {
     if (!invoiceTerminal) return;
@@ -369,6 +428,16 @@ export default function ManagerPage() {
                         <p className={terminal.active ? "text-xs text-emerald-700" : "text-xs text-muted-foreground"}>
                           {terminal.active ? "Loja activa" : "Loja inactiva"}
                         </p>
+                        {terminal.billing_parent_terminal_id ? (
+                          <p className="mt-1 text-xs text-sky-700">
+                            Cobrada em #{terminal.billing_parent_terminal_id}
+                            {terminal.billing_parent_name ? ` · ${terminal.billing_parent_name}` : ""}
+                          </p>
+                        ) : (terminal.billing_children_count || 0) > 0 ? (
+                          <p className="mt-1 text-xs text-emerald-700">
+                            Conta principal · {terminal.billing_children_count} associada(s)
+                          </p>
+                        ) : null}
                       </td>
                       <td className="px-4 py-4 align-top">
                         <p className="font-medium">{terminal.owner.name || terminal.owner.username}</p>
@@ -389,7 +458,7 @@ export default function ManagerPage() {
                         <div className="flex flex-wrap gap-1.5">
                           <Button
                             size="sm"
-                            disabled={busyId === terminal.id}
+                            disabled={busyId === terminal.id || !!terminal.billing_parent_terminal_id}
                             onClick={() => void openInvoice(terminal)}
                           >
                             Cobrar
@@ -402,6 +471,30 @@ export default function ManagerPage() {
                           >
                             Activar
                           </Button>
+                          {terminal.billing_parent_terminal_id ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={busyId === terminal.id}
+                              onClick={() => void clearBillingLink(terminal)}
+                            >
+                              Desassociar
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={busyId === terminal.id || (terminal.billing_children_count || 0) > 0}
+                              onClick={() => openLinkBilling(terminal)}
+                              title={
+                                (terminal.billing_children_count || 0) > 0
+                                  ? "Já é conta principal de outras lojas"
+                                  : "Associar cobrança a uma conta principal"
+                              }
+                            >
+                              Associar
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -458,7 +551,11 @@ export default function ManagerPage() {
           <DialogHeader>
             <DialogTitle>Cobrar {invoiceTerminal?.name}</DialogTitle>
             <DialogDescription>
-              Cria fatura + link SkyWallet para {invoiceTerminal?.owner.email}. Quando pagar, a assinatura activa.
+              Cria fatura + link SkyWallet para {invoiceTerminal?.owner.email}. Quando pagar, activa esta loja
+              {(invoiceTerminal?.billing_children_count || 0) > 0
+                ? ` e ${invoiceTerminal?.billing_children_count} associada(s)`
+                : ""}
+              .
             </DialogDescription>
           </DialogHeader>
 
@@ -491,6 +588,14 @@ export default function ManagerPage() {
                   />
                 </label>
               </div>
+              <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm">
+                <p className="font-medium">
+                  Total previsto: {invoicePreviewTotal} MZN
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {invoiceGroupSize} loja(s) × {invoiceUnit} × {invoiceMonths} mês(es)
+                </p>
+              </div>
               <p className="text-xs text-muted-foreground">
                 Alternativa: transferência para {(billingOptions?.transfer.numbers || ["860716912", "852411827"]).join(" · ")}
               </p>
@@ -507,6 +612,14 @@ export default function ManagerPage() {
                 <p className="mt-1 text-2xl font-bold">
                   {lastInvoice.amount} {lastInvoice.currency}
                 </p>
+                {(lastInvoice.billing_group_size || 0) > 1 ? (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Grupo: {lastInvoice.terminal_name}
+                    {lastInvoice.billing_child_names?.length
+                      ? ` + ${lastInvoice.billing_child_names.join(", ")}`
+                      : ""}
+                  </p>
+                ) : null}
                 <p className="mt-1 text-xs text-muted-foreground">Ref: {lastInvoice.order_id}</p>
                 <p className="mt-1 text-xs capitalize text-muted-foreground">Estado: {lastInvoice.status}</p>
               </div>
@@ -559,6 +672,68 @@ export default function ManagerPage() {
               )}
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!linkTerminal}
+        onOpenChange={(open) => {
+          if (!open) setLinkTerminal(null);
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Associar cobrança</DialogTitle>
+            <DialogDescription>
+              «{linkTerminal?.name}» passa a ser cobrada na empresa principal. Continua independente no PDV.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <label className="block space-y-1 text-sm">
+              <span className="text-muted-foreground">Conta principal (Empresa A)</span>
+              <select
+                className="h-10 w-full rounded-md border border-input bg-background px-3"
+                value={
+                  mainAccountOptions.some((item) => String(item.id) === linkParentId)
+                    ? linkParentId
+                    : ""
+                }
+                onChange={(event) => setLinkParentId(event.target.value)}
+              >
+                <option value="">— escolher na lista —</option>
+                {mainAccountOptions.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    #{item.id} · {item.name} ({item.owner.email})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block space-y-1 text-sm">
+              <span className="text-muted-foreground">Ou ID do terminal principal</span>
+              <Input
+                type="number"
+                min={1}
+                placeholder="ex: 12"
+                value={linkParentId}
+                onChange={(event) => setLinkParentId(event.target.value)}
+              />
+            </label>
+            <p className="text-xs text-muted-foreground">
+              Ex.: Empresa B → ID da Empresa A. Login e dados de cada loja continuam separados.
+            </p>
+            <div className="flex gap-2">
+              <Button
+                className="flex-1"
+                disabled={linkBusy || !linkParentId}
+                onClick={() => void saveBillingLink()}
+              >
+                {linkBusy ? "A guardar…" : "Associar"}
+              </Button>
+              <Button variant="outline" disabled={linkBusy} onClick={() => setLinkTerminal(null)}>
+                Cancelar
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
