@@ -138,6 +138,8 @@ export type ManagerInvoice = {
   created_at?: string | null;
   billing_group_size?: number;
   billing_child_names?: string[];
+  valid_until?: string | null;
+  email_sent?: boolean;
   transfer: {
     method: string;
     numbers: string[];

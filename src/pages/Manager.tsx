@@ -551,9 +551,9 @@ export default function ManagerPage() {
           <DialogHeader>
             <DialogTitle>Cobrar {invoiceTerminal?.name}</DialogTitle>
             <DialogDescription>
-              Cria fatura + link SkyWallet para {invoiceTerminal?.owner.email}. Quando pagar, activa esta loja
+              E-mail HTML para {invoiceTerminal?.owner.email}. Após pagar, válido até dia 1 do mês seguinte
               {(invoiceTerminal?.billing_children_count || 0) > 0
-                ? ` e ${invoiceTerminal?.billing_children_count} associada(s)`
+                ? ` · inclui ${invoiceTerminal?.billing_children_count} associada(s)`
                 : ""}
               .
             </DialogDescription>
@@ -595,6 +595,9 @@ export default function ManagerPage() {
                 <p className="text-xs text-muted-foreground">
                   {invoiceGroupSize} loja(s) × {invoiceUnit} × {invoiceMonths} mês(es)
                 </p>
+                <p className="mt-1 text-xs text-emerald-700">
+                  Após pagar: válido até dia 1 do mês seguinte · e-mail para a conta principal
+                </p>
               </div>
               <p className="text-xs text-muted-foreground">
                 Alternativa: transferência para {(billingOptions?.transfer.numbers || ["860716912", "852411827"]).join(" · ")}
@@ -620,8 +623,19 @@ export default function ManagerPage() {
                       : ""}
                   </p>
                 ) : null}
+                {lastInvoice.valid_until ? (
+                  <p className="mt-1 text-xs text-emerald-700">
+                    Válido até: {formatDate(lastInvoice.valid_until)} (dia 1)
+                  </p>
+                ) : null}
                 <p className="mt-1 text-xs text-muted-foreground">Ref: {lastInvoice.order_id}</p>
                 <p className="mt-1 text-xs capitalize text-muted-foreground">Estado: {lastInvoice.status}</p>
+                {lastInvoice.owner_email ? (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    E-mail HTML: {lastInvoice.owner_email}
+                    {lastInvoice.email_sent ? " · enviado" : ""}
+                  </p>
+                ) : null}
               </div>
 
               <div className="space-y-2">
