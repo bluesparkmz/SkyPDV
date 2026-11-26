@@ -32,12 +32,13 @@ export function Login() {
       <div className="w-full max-w-md">
         <Card className="acrylic-surface border-border/50 shadow-strong">
           <CardHeader className="text-center space-y-2 pb-6">
-            <div className="flex justify-center mb-4">
-              <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center">
-                <span className="text-3xl font-bold text-primary">
-                  <span className="text-primary">Sky</span>
-                  <span className="text-foreground">PDV</span>
-                </span>
+            <div className="flex justify-center mb-3">
+              <div className="w-24 h-24 rounded-2xl bg-white p-2 shadow-sm border border-border/40 flex items-center justify-center overflow-hidden">
+                <img
+                  src="/logo.png"
+                  alt="SkyPDV"
+                  className="w-full h-full object-contain"
+                />
               </div>
             </div>
             <CardTitle className="text-2xl font-bold">Bem-vindo</CardTitle>
