@@ -60,39 +60,69 @@ export function Taskbar({ onStartClick, isStartOpen, currentScreen, onNavigate }
     });
   };
 
+  const items: {
+    key: string;
+    onClick: () => void;
+    active: boolean;
+    title: string;
+    content: React.ReactNode;
+  }[] = [
+    {
+      key: "start",
+      onClick: onStartClick,
+      active: isStartOpen,
+      title: "Menu Iniciar",
+      content: (
+        <div className="w-5 h-5 bg-primary rounded-sm flex items-center justify-center text-white">
+          <GridDots24Regular className="w-4 h-4" />
+        </div>
+      ),
+    },
+    ...taskbarApps.map((app) => ({
+      key: app.screen,
+      onClick: () => onNavigate(app.screen),
+      active: currentScreen === app.screen,
+      title: app.title,
+      content: <app.icon className="w-6 h-6" />,
+    })),
+    {
+      key: "settings",
+      onClick: () => onNavigate("settings"),
+      active: currentScreen === "settings",
+      title: "Configurações",
+      content: <Settings24Regular className="w-6 h-6" />,
+    },
+  ];
+
   return (
-    <div className="fixed bottom-0 left-0 right-0 h-12 bg-white md:bg-taskbar flex items-center justify-center px-2 md:px-3 z-50 mx-2 mb-2 md:mx-0 md:mb-0 rounded-xl md:rounded-none shadow-lg md:shadow-none">
+    <div className="fixed bottom-0 left-0 right-0 h-12 bg-white md:bg-taskbar flex items-center justify-center px-2 md:px-3 z-50 mx-2 mb-2 md:mx-0 md:mb-0 rounded-xl md:rounded-none shadow-lg md:shadow-none overflow-visible">
       {/* Center icons */}
-      <div className="flex items-center gap-0.5 md:gap-1 bg-white/5 rounded-lg px-1 md:px-2 py-1 overflow-x-auto max-w-full">
-        <button
-          onClick={onStartClick}
-          className={`taskbar-icon shrink-0 ${isStartOpen ? "active" : ""}`}
-          title="Menu Iniciar"
-        >
-          <div className="w-5 h-5 bg-primary rounded-sm flex items-center justify-center text-white">
-            <GridDots24Regular className="w-4 h-4" />
-          </div>
-        </button>
-
-
-        {taskbarApps.map((app) => (
+      <div className="flex items-center gap-0.5 md:gap-1 bg-white/5 rounded-lg px-1 md:px-2 py-1 overflow-x-auto md:overflow-visible max-w-full">
+        {items.map((item) => (
           <button
-            key={app.screen}
-            onClick={() => onNavigate(app.screen)}
-            className={`taskbar-icon shrink-0 ${currentScreen === app.screen ? "active" : ""}`}
-            title={app.title}
+            key={item.key}
+            onClick={item.onClick}
+            className={`taskbar-icon group shrink-0 relative flex items-center justify-center ${item.active ? "active" : ""}`}
+            aria-label={item.title}
           >
-            <app.icon className="w-6 h-6" />
+            {/* Half-circle (50% coin) container rising from top on hover */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 w-12 h-6 rounded-t-full bg-white md:bg-taskbar border border-b-0 border-black/10 dark:border-white/15 shadow-[0_-4px_12px_rgba(0,0,0,0.1)] opacity-0 scale-50 origin-bottom transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-100"
+            />
+            {/* Floating label above the half-circle */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-medium shadow-md opacity-0 translate-y-1 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:translate-y-0 z-20"
+            >
+              {item.title}
+            </span>
+            {/* Icon that scales up and lifts into the half-circle */}
+            <span className="relative z-10 flex items-center justify-center transition-transform duration-200 ease-out group-hover:scale-125 group-hover:-translate-y-2">
+              {item.content}
+            </span>
           </button>
         ))}
-
-        <button
-          onClick={() => onNavigate("settings")}
-          className={`taskbar-icon shrink-0 ${currentScreen === "settings" ? "active" : ""}`}
-          title="Configurações"
-        >
-          <Settings24Regular className="w-6 h-6" />
-        </button>
       </div>
 
       {/* Right section - System tray */}
