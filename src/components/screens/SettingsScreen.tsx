@@ -1,4 +1,5 @@
 import { useState, useEffect, type ReactNode } from "react";
+import { useTheme } from "next-themes";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -133,6 +134,7 @@ function SettingsPanel({
 export function SettingsScreen({ onOpenSetup }: Props) {
   const styles = useStyles();
   const isMobile = useIsMobile();
+  const { theme, setTheme } = useTheme();
   const drawerType: Required<DrawerProps>["type"] = isMobile ? "overlay" : "inline";
   const [isNavOpen, setIsNavOpen] = useState(false);
   const restoreFocusTargetAttributes = useRestoreFocusTarget();
@@ -761,13 +763,22 @@ export function SettingsScreen({ onOpenSetup }: Props) {
                     <div>
                       <label className="text-sm font-medium text-foreground block mb-3">Tema</label>
                       <div className="flex flex-wrap gap-3">
-                        <button className="w-20 md:w-24 h-14 md:h-16 rounded-lg border-2 border-primary bg-background flex items-center justify-center">
+                        <button
+                          onClick={() => setTheme("light")}
+                          className={`w-20 md:w-24 h-14 md:h-16 rounded-lg border-2 bg-background flex items-center justify-center transition-all ${theme === "light" ? "border-primary shadow-md" : "border-border"}`}
+                        >
                           <span className="text-xs font-medium">Claro</span>
                         </button>
-                        <button className="w-20 md:w-24 h-14 md:h-16 rounded-lg border border-border bg-[#1a1a1a] flex items-center justify-center">
+                        <button
+                          onClick={() => setTheme("dark")}
+                          className={`w-20 md:w-24 h-14 md:h-16 rounded-lg border-2 bg-[#1a1a1a] flex items-center justify-center transition-all ${theme === "dark" ? "border-primary shadow-md" : "border-border"}`}
+                        >
                           <span className="text-xs font-medium text-white">Escuro</span>
                         </button>
-                        <button className="w-20 md:w-24 h-14 md:h-16 rounded-lg border border-border bg-gradient-to-b from-background to-[#1a1a1a] flex items-center justify-center">
+                        <button
+                          onClick={() => setTheme("system")}
+                          className={`w-20 md:w-24 h-14 md:h-16 rounded-lg border-2 bg-gradient-to-b from-background to-[#1a1a1a] flex items-center justify-center transition-all ${theme === "system" ? "border-primary shadow-md" : "border-border"}`}
+                        >
                           <span className="text-xs font-medium">Auto</span>
                         </button>
                       </div>
@@ -1519,6 +1530,7 @@ function ReceiptSettings() {
 export function InvoiceSection() {
   const styles = useStyles();
   const isMobile = useIsMobile();
+  const { theme, setTheme } = useTheme();
   const drawerType: Required<DrawerProps>["type"] = isMobile ? "overlay" : "inline";
   const [isNavOpen, setIsNavOpen] = useState(false);
   const restoreFocusTargetAttributes = useRestoreFocusTarget();
