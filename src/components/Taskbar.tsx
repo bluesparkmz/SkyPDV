@@ -113,17 +113,17 @@ export function Taskbar({ onStartClick, isStartOpen, currentScreen, onNavigate }
             {/* Half-circle (50% coin) container rising from top on hover */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 w-12 h-6 rounded-t-full bg-card border border-b-0 border-border/80 shadow-[0_-4px_12px_rgba(0,0,0,0.12)] opacity-0 scale-50 origin-bottom transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-100"
+              className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 w-14 h-7 rounded-t-full bg-card border-2 border-b-0 border-primary/50 shadow-[0_-6px_16px_rgba(79,70,229,0.2)] opacity-0 scale-50 origin-bottom transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-100"
             />
             {/* Floating label above the half-circle */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-11 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-md bg-slate-900 dark:bg-slate-800 text-white text-[11px] font-medium shadow-md opacity-0 translate-y-1 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:translate-y-0 z-20"
+              className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-0.5 rounded-md bg-slate-900 dark:bg-slate-800 text-white text-[11px] font-medium shadow-md opacity-0 translate-y-1 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:translate-y-0 z-20"
             >
               {item.title}
             </span>
             {/* Icon that scales up and lifts into the half-circle */}
-            <span className="relative z-10 flex items-center justify-center transition-transform duration-200 ease-out group-hover:scale-125 group-hover:-translate-y-2">
+            <span className="relative z-10 flex items-center justify-center transition-all duration-200 ease-out group-hover:scale-[1.35] group-hover:-translate-y-2.5 group-hover:text-primary">
               {item.content}
             </span>
           </button>
