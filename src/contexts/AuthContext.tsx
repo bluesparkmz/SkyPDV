@@ -127,8 +127,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        // BlueSpark Accounts usa `login` (email ou username), não `identifier`.
+        // As versões do Accounts em produção e em desenvolvimento usam nomes
+        // diferentes; enviar ambos mantém compatibilidade durante a migração.
         login: identifier,
+        identifier,
         password,
         product_code: PRODUCT_CODE,
       }),
