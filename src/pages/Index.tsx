@@ -1,4 +1,5 @@
-import { FluentProvider, webLightTheme } from "@fluentui/react-components";
+import { FluentProvider, webDarkTheme, webLightTheme } from "@fluentui/react-components";
+import { useTheme } from "next-themes";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
@@ -9,6 +10,7 @@ import { terminalApi, ApiError } from "@/services/api";
 import { TerminalSetup } from "@/components/TerminalSetup";
 
 const AppContent = () => {
+  const { resolvedTheme } = useTheme();
   const { isAuthenticated, isLoading } = useAuth();
   const [setupNonce, setSetupNonce] = useState(0);
   const [showLogin, setShowLogin] = useState(false);
@@ -53,7 +55,7 @@ const AppContent = () => {
   }
 
   return (
-    <FluentProvider theme={webLightTheme}>
+    <FluentProvider theme={resolvedTheme === "dark" ? webDarkTheme : webLightTheme}>
       {terminalNotSetup ? (
         <TerminalSetup onSuccess={() => setSetupNonce((v) => v + 1)} />
       ) : (

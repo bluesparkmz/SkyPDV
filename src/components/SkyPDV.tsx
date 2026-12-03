@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
+import { useTheme } from "next-themes";
 import {
   Money24Regular,
   AlertOff24Regular,
@@ -8,6 +9,8 @@ import {
   Print24Regular,
   ArrowDownload24Regular,
   Warning24Regular,
+  WeatherMoon24Regular,
+  WeatherSunny24Regular,
 } from "@fluentui/react-icons";
 import { Taskbar } from "./Taskbar";
 import { StartMenu } from "./StartMenu";
@@ -76,6 +79,21 @@ export function SkyPDV() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cashRegisterDialogOpen, setCashRegisterDialogOpen] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const [darkPromoOpen, setDarkPromoOpen] = useState(() => {
+    try {
+      return localStorage.getItem("skypdv_dark_mode_promo_seen") !== "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const dismissDarkPromo = () => {
+    setDarkPromoOpen(false);
+    try {
+      localStorage.setItem("skypdv_dark_mode_promo_seen", "1");
+    } catch {}
+  };
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallCard, setShowInstallCard] = useState(false);
   const [alertsPanelOpen, setAlertsPanelOpen] = useState(false);
@@ -760,6 +778,72 @@ export function SkyPDV() {
         open={cashRegisterDialogOpen}
         onOpenChange={setCashRegisterDialogOpen}
       />
+
+      {/* Dark Mode Announcement Card (shown once) */}
+      <Dialog open={darkPromoOpen} onOpenChange={(open) => { if (!open) dismissDarkPromo(); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <WeatherMoon24Regular className="w-5 h-5 text-primary" />
+              Novidade: Modo Escuro no SkyPDV
+            </DialogTitle>
+            <DialogDescription>
+              Agora você pode alternar entre o tema claro e escuro para trabalhar com mais conforto visual. Escolha sua preferência:
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid grid-cols-2 gap-3 py-2">
+            <button
+              type="button"
+              onClick={() => setTheme("light")}
+              className={`rounded-xl p-3 border-2 text-left transition-all bg-[#f4f6f7] text-slate-900 ${
+                resolvedTheme !== "dark" ? "border-primary ring-2 ring-primary/20" : "border-border hover:border-primary/50"
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <WeatherSunny24Regular className="w-5 h-5 text-amber-500" />
+                {resolvedTheme !== "dark" && (
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary text-white">Ativo</span>
+                )}
+              </div>
+              <div className="h-8 rounded-md bg-white border border-slate-200 mb-2 flex items-center px-2 gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-primary" />
+                <span className="h-1.5 w-10 rounded bg-slate-300" />
+              </div>
+              <p className="text-xs font-semibold">Modo Claro</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTheme("dark")}
+              className={`rounded-xl p-3 border-2 text-left transition-all bg-[#121619] text-white ${
+                resolvedTheme === "dark" ? "border-primary ring-2 ring-primary/20" : "border-slate-700 hover:border-primary/50"
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <WeatherMoon24Regular className="w-5 h-5 text-indigo-400" />
+                {resolvedTheme === "dark" && (
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary text-white">Ativo</span>
+                )}
+              </div>
+              <div className="h-8 rounded-md bg-[#1c2226] border border-slate-700 mb-2 flex items-center px-2 gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-primary" />
+                <span className="h-1.5 w-10 rounded bg-slate-600" />
+              </div>
+              <p className="text-xs font-semibold">Modo Escuro</p>
+            </button>
+          </div>
+
+          <DialogFooter className="sm:justify-between gap-2">
+            <Button type="button" variant="ghost" size="sm" onClick={dismissDarkPromo}>
+              Não mostrar novamente
+            </Button>
+            <Button type="button" onClick={dismissDarkPromo}>
+              Continuar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
     </div>
   );

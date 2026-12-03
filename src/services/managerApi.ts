@@ -21,6 +21,10 @@ export type ManagerTerminal = {
   created_at?: string | null;
   staff_count: number;
   sales_count: number;
+  billing_parent_terminal_id?: number | null;
+  billing_parent_name?: string | null;
+  billing_children_count?: number;
+  is_billing_main?: boolean;
   owner: {
     id: number;
     email: string;
@@ -106,6 +110,16 @@ export function updateManagerTerminal(
   });
 }
 
+export function setManagerBillingParent(
+  terminalId: number,
+  billing_parent_terminal_id: number | null,
+) {
+  return managerFetch<ManagerTerminal>(`/manager/terminals/${terminalId}/billing-parent`, {
+    method: "PATCH",
+    body: JSON.stringify({ billing_parent_terminal_id }),
+  });
+}
+
 export type ManagerInvoice = {
   id: number;
   terminal_id: number;
@@ -122,6 +136,10 @@ export type ManagerInvoice = {
   notes?: string | null;
   paid_at?: string | null;
   created_at?: string | null;
+  billing_group_size?: number;
+  billing_child_names?: string[];
+  valid_until?: string | null;
+  email_sent?: boolean;
   transfer: {
     method: string;
     numbers: string[];
