@@ -534,7 +534,10 @@ export default function ManagerPage() {
               </div>
 
               <div className="rounded-xl border border-border p-4">
-                <p className="font-medium">Ou transferência M-Pesa</p>
+                <p className="font-medium">Transferência manual (M-Pesa)</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Se a empresa enviar o dinheiro directamente, confirma aqui.
+                </p>
                 <div className="mt-2 space-y-1">
                   {(lastInvoice.transfer?.numbers || ["860716912", "852411827"]).map((number) => (
                     <button
@@ -553,8 +556,8 @@ export default function ManagerPage() {
               {lastInvoice.status === "paid" ? (
                 <p className="text-center font-medium text-emerald-700">Pago — assinatura activada.</p>
               ) : (
-                <Button variant="outline" className="w-full" disabled={invoiceBusy} onClick={() => void confirmTransferPaid()}>
-                  {invoiceBusy ? "A confirmar…" : "Marcar transferência como paga"}
+                <Button className="w-full" disabled={invoiceBusy} onClick={() => void confirmTransferPaid()}>
+                  {invoiceBusy ? "A confirmar…" : "Marcar como pago"}
                 </Button>
               )}
             </div>
