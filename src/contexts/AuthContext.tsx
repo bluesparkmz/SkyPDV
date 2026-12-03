@@ -138,6 +138,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const errorData = await response.json().catch(() => ({}));
       let errorMessage = errorData.detail || errorData.message;
 
+      // FastAPI/Pydantic devolve `detail` como uma lista de objetos nos 422.
+      // Transformamos isso numa mensagem legível em vez de mostrar [object Object].
+      if (Array.isArray(errorMessage)) {
+        errorMessage = errorMessage
+          .map((item: any) => {
+            const field = Array.isArray(item?.loc) ? item.loc[item.loc.length - 1] : "campo";
+            return `${field}: ${item?.msg || "valor inválido"}`;
+          })
+          .join("; ");
+      } else if (errorMessage && typeof errorMessage === "object") {
+        errorMessage = JSON.stringify(errorMessage);
+      }
+
       if (response.status === 401 || response.status === 403) {
         errorMessage = "Credenciais inválidas. Verifique seu email/utilizador e senha.";
       } else if (!errorMessage) {
