@@ -219,10 +219,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   const loginWithToken = async (accessToken: string): Promise<void> => {
-    const tokenValue = accessToken.trim().replace(/^Bearer\\s+/i, "");
-    if (!tokenValue) throw new Error("Cole um token vÃ¡lido.");
+    const tokenValue = accessToken.trim().replace(/^Bearer\s+/i, "");
+    if (!tokenValue) throw new Error("Cole um token válido.");
     const response = await fetch(`${BASE_URL}/local/auth/callback?access_token=${encodeURIComponent(tokenValue)}`);
-    if (!response.ok) throw new Error("Token invÃ¡lido ou expirado.");
+    if (!response.ok) throw new Error("Token inválido ou expirado.");
     localStorage.setItem(TOKEN_STORAGE_KEY, tokenValue);
     setToken(tokenValue);
     await fetchUser(tokenValue);
