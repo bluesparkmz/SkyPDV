@@ -172,6 +172,12 @@ export function ServicesScreen() {
     loadData();
   }, []);
 
+  useEffect(() => {
+    const refreshFromSync = () => { void loadData(); };
+    window.addEventListener("skypdv-data-changed", refreshFromSync);
+    return () => window.removeEventListener("skypdv-data-changed", refreshFromSync);
+  }, []);
+
   // ------------------------------------------------------------------
   // Filtered orders based on active period
   // ------------------------------------------------------------------

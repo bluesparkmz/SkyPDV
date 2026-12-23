@@ -1,27 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import { cashRegisterApi, dashboardApi } from "@/services/api";
 
-export function useSalesSummary(startDate?: string, endDate?: string, userId?: number) {
+export function useSalesSummary(startDate?: string, endDate?: string, userId?: number, enabled = true) {
     return useQuery({
         queryKey: ["salesSummary", startDate, endDate, userId],
         queryFn: () => dashboardApi.getSalesSummary(startDate, endDate, userId),
-        enabled: true,
+        enabled,
     });
 }
 
-export function useSalesByDay(startDate?: string, endDate?: string, userId?: number) {
+export function useSalesByDay(startDate?: string, endDate?: string, userId?: number, enabled = true) {
     return useQuery({
         queryKey: ["salesByDay", startDate, endDate, userId],
         queryFn: () => dashboardApi.getSalesByDay(startDate, endDate, userId),
-        enabled: true,
+        enabled,
     });
 }
 
-export function usePeriodicReport(period: "day" | "month" | "year", date: string, userId?: number) {
+export function usePeriodicReport(period: "day" | "month" | "year", date: string, userId?: number, enabled = true) {
     return useQuery({
         queryKey: ["periodicReport", period, date, userId],
         queryFn: () => dashboardApi.getPeriodicReport(period, date, userId),
-        enabled: !!date,
+        enabled: !!date && enabled,
     });
 }
 
@@ -56,10 +56,10 @@ export function useDashboardStats(userId?: number) {
     });
 }
 
-export function useCashRegisterHistory(startDate?: string, endDate?: string, userId?: number) {
+export function useCashRegisterHistory(startDate?: string, endDate?: string, userId?: number, enabled = true) {
     return useQuery({
         queryKey: ["cashRegisterHistory", startDate, endDate, userId],
         queryFn: () => cashRegisterApi.history({ start_date: startDate, end_date: endDate, user_id: userId }),
-        enabled: true,
+        enabled,
     });
 }

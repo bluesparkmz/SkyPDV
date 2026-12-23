@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/AuthContext";
+import { IS_LOCAL_APP } from "@/config";
 import { Person24Regular, LockClosed24Regular } from "@fluentui/react-icons";
 
 export function Login() {
@@ -11,7 +12,8 @@ export function Login() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const { login, loginWithBlueSpark } = useAuth();
+  const { login, loginWithToken, loginWithBlueSpark } = useAuth();
+  const [devToken, setDevToken] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,6 +27,14 @@ export function Login() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleDevToken = async () => {
+    setError("");
+    setIsLoading(true);
+    try { await loginWithToken(devToken); }
+    catch (err) { setError(err instanceof Error ? err.message : "Token invÃ¡lido."); }
+    finally { setIsLoading(false); }
   };
 
   return (
@@ -101,6 +111,16 @@ export function Login() {
               >
                 {isLoading ? "Entrando..." : "Entrar"}
               </Button>
+
+              {IS_LOCAL_APP && (
+                <div className="space-y-2 border-t pt-4">
+                  <Label htmlFor="dev-token">Login temporÃ¡rio de desenvolvimento (token Cloud)</Label>
+                  <Input id="dev-token" type="password" placeholder="Cole o access token aqui" value={devToken} onChange={(e) => setDevToken(e.target.value)} disabled={isLoading} />
+                  <Button type="button" variant="secondary" className="w-full" onClick={handleDevToken} disabled={isLoading || !devToken.trim()}>
+                    Entrar e sincronizar dados
+                  </Button>
+                </div>
+              )}
 
               <Button
                 type="button"

@@ -16,8 +16,10 @@ import {
   ArrowImport24Regular,
   WeatherMoon24Regular,
   WeatherSunny24Regular,
+  Money24Regular,
 } from "@fluentui/react-icons";
 import { Screen } from "@/types/screen";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 interface TaskbarProps {
   onStartClick: () => void;
@@ -36,14 +38,15 @@ const taskbarApps: { screen: Screen; icon: React.FC<React.SVGProps<SVGSVGElement
   { screen: "kitchen", icon: Food24Regular, title: "Cozinha" },
   { screen: "tabs", icon: DocumentText24Regular, title: "Contas" },
   { screen: "sales", icon: Receipt24Regular, title: "Vendas" },
-  { screen: "invoices", icon: DocumentText24Regular, title: "Faturas" },
   { screen: "reports", icon: ChartMultiple24Regular, title: "Relatórios" },
+  { screen: "finance", icon: Money24Regular, title: "Finanças" },
 ];
 
 export function Taskbar({ onStartClick, isStartOpen, currentScreen, onNavigate }: TaskbarProps) {
   const [currentTime, setCurrentTime] = useState(new Date());
   const { resolvedTheme, setTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
+  const isAdmin = useIsAdmin();
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -83,7 +86,7 @@ export function Taskbar({ onStartClick, isStartOpen, currentScreen, onNavigate }
         </div>
       ),
     },
-    ...taskbarApps.map((app) => ({
+    ...taskbarApps.filter((app) => app.screen !== "finance" || isAdmin).map((app) => ({
       key: app.screen,
       onClick: () => onNavigate(app.screen),
       active: currentScreen === app.screen,

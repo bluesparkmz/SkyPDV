@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, ReactNode, useEffect, useState } from "react";
-import { ACCOUNTS_URL, API_URL, PRODUCT_CODE } from "@/config";
+import { ACCOUNTS_URL, API_URL, IS_LOCAL_APP, PRODUCT_CODE } from "@/config";
 
 const BASE_URL = API_URL;
 
@@ -55,8 +55,9 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (username: string, password: string) => Promise<void>;
+  loginWithToken: (accessToken: string) => Promise<void>;
   loginWithBlueSpark: (nextPath?: string) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   getAuthHeaders: () => HeadersInit;
   refreshUser: () => Promise<void>;
 }
@@ -69,6 +70,30 @@ interface AuthProviderProps {
 
 const TOKEN_STORAGE_KEY = "skypdv_token";
 
+const toUnifiedProfile = (profile: any): UnifiedProfile => ({
+  context: "self",
+  is_authenticated: true,
+  is_me: true,
+  can_edit: true,
+  is_following: false,
+  is_follower: false,
+  user: {
+    id: Number(profile?.id ?? 0),
+    username: profile?.username || profile?.email || "local",
+    email: profile?.email ?? null,
+    name: profile?.full_name || profile?.name || null,
+    phone: profile?.phone ?? null,
+    active: profile?.is_active ?? true,
+    profile_image: profile?.profile_image_url ?? profile?.profile_image ?? null,
+    verification_status: profile?.is_verified ? "verified" : "unverified",
+  },
+  stats: {
+    total_products: 0,
+    total_followers: 0,
+    total_following: 0,
+  },
+});
+
 export function AuthProvider({ children }: AuthProviderProps) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<UnifiedProfile | null>(null);
@@ -78,15 +103,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const fetchUser = async (authToken: string) => {
     try {
-      const response = await fetch(`${BASE_URL}/user/profile`, {
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-        },
+      const response = await fetch(`${IS_LOCAL_APP ? `${BASE_URL}/local/profile` : `${BASE_URL}/user/profile`}`, {
+        headers: IS_LOCAL_APP ? {} : { Authorization: `Bearer ${authToken}` },
       });
 
       if (response.ok) {
         const data = await response.json();
-        setUser(data);
+        setUser(IS_LOCAL_APP ? toUnifiedProfile(data) : data);
         return;
       }
 
@@ -107,6 +130,27 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   useEffect(() => {
+    if (IS_LOCAL_APP) {
+      void fetch(`${BASE_URL}/local/profile`)
+        .then((response) => response.json())
+        .then((status) => {
+          if (status) {
+            setToken("local-session");
+            setUser(toUnifiedProfile(status));
+            // O API local é a autoridade da sessão e também executa a
+            // sincronização Cloud -> SQLite quando existe internet.
+            if (false) void fetch(`${BASE_URL}/local/sync/products`, { method: "POST" }).catch(() => {
+              // Sem internet, a aplicação continua usando o catálogo local.
+            });
+          }
+        })
+        .catch(() => {
+          setToken(null);
+          setUser(null);
+        })
+        .finally(() => setIsLoading(false));
+      return;
+    }
     const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
     if (storedToken) {
       setToken(storedToken);
@@ -174,7 +218,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
     await fetchUser(accessToken);
   };
 
+  const loginWithToken = async (accessToken: string): Promise<void> => {
+    const tokenValue = accessToken.trim().replace(/^Bearer\\s+/i, "");
+    if (!tokenValue) throw new Error("Cole um token vÃ¡lido.");
+    const response = await fetch(`${BASE_URL}/local/auth/callback?access_token=${encodeURIComponent(tokenValue)}`);
+    if (!response.ok) throw new Error("Token invÃ¡lido ou expirado.");
+    localStorage.setItem(TOKEN_STORAGE_KEY, tokenValue);
+    setToken(tokenValue);
+    await fetchUser(tokenValue);
+  };
+
   const loginWithBlueSpark = (nextPath: string = "/") => {
+    if (IS_LOCAL_APP) {
+      window.location.href = `${API_URL}/local/auth/google/start`;
+      return;
+    }
     const callbackUrl = `${window.location.origin}/auth/skypdv?next=${encodeURIComponent(nextPath)}`;
     const loginUrl =
       `${ACCOUNTS_URL}/auth/google/start` +
@@ -183,7 +241,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
     window.location.href = loginUrl;
   };
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    if (IS_LOCAL_APP) {
+      const response = await fetch(`${BASE_URL}/local/auth/logout`, { method: "POST" });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.detail || "Sincronize as operaÃ§Ãµes pendentes antes de sair.");
+      }
+    }
     setToken(null);
     setUser(null);
     localStorage.removeItem(TOKEN_STORAGE_KEY);
@@ -191,7 +256,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   useEffect(() => {
     const handleLogout = () => {
-      logout();
+      void logout().catch((error) => console.error(error));
     };
     window.addEventListener("skypdv:logout", handleLogout);
     return () => {
@@ -224,6 +289,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isAuthenticated,
         isLoading,
         login,
+        loginWithToken,
         loginWithBlueSpark,
         logout,
         getAuthHeaders,

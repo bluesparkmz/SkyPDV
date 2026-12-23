@@ -119,8 +119,8 @@ export function OutflowDialog({ isOpen, onClose, onSubmit, products }: OutflowDi
         <DialogHeader className="px-5 pt-5 pb-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-orange-500/15 flex items-center justify-center">
-                <ArrowExit24Regular className="w-5 h-5 text-orange-500" />
+              <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center">
+                <ArrowExit24Regular className="w-5 h-5 text-primary" />
               </div>
               <DialogTitle className="text-base font-semibold">Nova Saida</DialogTitle>
             </div>
@@ -134,7 +134,7 @@ export function OutflowDialog({ isOpen, onClose, onSubmit, products }: OutflowDi
           {/* Tipo */}
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setOutflowType("product")}
-              className={`flex items-center gap-2 p-3 rounded-lg border-2 transition-all ${outflowType === "product" ? "border-orange-500 bg-orange-500/10 text-orange-600" : "border-border bg-secondary/40 text-muted-foreground hover:border-orange-300"}`}>
+              className={`flex items-center gap-2 p-3 rounded-lg border-2 transition-all ${outflowType === "product" ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary/40 text-muted-foreground hover:border-primary/50"}`}>
               <Box24Regular className="w-5 h-5 shrink-0" />
               <div className="text-left">
                 <p className="text-xs font-semibold">Produto</p>
@@ -142,7 +142,7 @@ export function OutflowDialog({ isOpen, onClose, onSubmit, products }: OutflowDi
               </div>
             </button>
             <button type="button" onClick={() => setOutflowType("cash")}
-              className={`flex items-center gap-2 p-3 rounded-lg border-2 transition-all ${outflowType === "cash" ? "border-orange-500 bg-orange-500/10 text-orange-600" : "border-border bg-secondary/40 text-muted-foreground hover:border-orange-300"}`}>
+              className={`flex items-center gap-2 p-3 rounded-lg border-2 transition-all ${outflowType === "cash" ? "border-primary bg-primary/10 text-primary" : "border-border bg-secondary/40 text-muted-foreground hover:border-primary/50"}`}>
               <Money24Regular className="w-5 h-5 shrink-0" />
               <div className="text-left">
                 <p className="text-xs font-semibold">Dinheiro</p>
@@ -156,7 +156,7 @@ export function OutflowDialog({ isOpen, onClose, onSubmit, products }: OutflowDi
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-medium text-muted-foreground">Produto *</label>
                 <select value={productId} onChange={(e) => setProductId(e.target.value ? Number(e.target.value) : "")}
-                  className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" required>
+                  className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary" required>
                   <option value="">Selecionar produto...</option>
                   {activeProducts.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -170,12 +170,12 @@ export function OutflowDialog({ isOpen, onClose, onSubmit, products }: OutflowDi
                   <label className="text-xs font-medium text-muted-foreground">Quantidade *</label>
                   <input type="number" min="0.01" step={selectedProduct?.allow_decimal_quantity ? "0.01" : "1"}
                     value={quantity} onChange={(e) => setQuantity(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" required />
+                  className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary" required />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-medium text-muted-foreground">Local</label>
                   <select value={storageLocation} onChange={(e) => setStorageLocation(e.target.value as typeof storageLocation)}
-                    className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary">
                     <option value="balcao">Balcao</option>
                     <option value="armazem">Armazem</option>
                     <option value="congelado">Congelado</option>
@@ -190,14 +190,14 @@ export function OutflowDialog({ isOpen, onClose, onSubmit, products }: OutflowDi
               <label className="text-xs font-medium text-muted-foreground">Valor (MT) *</label>
               <input type="number" min="0.01" step="0.01" placeholder="0.00" value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" required />
+                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary" required />
             </div>
           )}
 
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-muted-foreground">Motivo *</label>
             <select value={reason} onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary">
               {currentReasons.map((r) => (
                 <option key={r.value} value={r.value}>
                   {r.label}
@@ -207,7 +207,7 @@ export function OutflowDialog({ isOpen, onClose, onSubmit, products }: OutflowDi
             {reason === "outro" && (
               <input type="text" placeholder="Descreva o motivo (ex: cafetaria, comida funcionário)..." value={customReason}
                 onChange={(e) => setCustomReason(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" maxLength={60} required />
+                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary" maxLength={60} required />
             )}
           </div>
 
@@ -218,7 +218,7 @@ export function OutflowDialog({ isOpen, onClose, onSubmit, products }: OutflowDi
             <input type="text"
               placeholder={outflowType === "product" ? "Ex: Cafetaria, Cozinha..." : "Ex: Dono, Caixa pequena..."}
               value={destination} onChange={(e) => setDestination(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400" maxLength={120} />
+              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary" maxLength={120} />
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -227,7 +227,7 @@ export function OutflowDialog({ isOpen, onClose, onSubmit, products }: OutflowDi
             </label>
             <textarea rows={2} placeholder="Observacoes adicionais..." value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 resize-none" />
+              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none" />
           </div>
 
           {error && (
@@ -243,7 +243,7 @@ export function OutflowDialog({ isOpen, onClose, onSubmit, products }: OutflowDi
               Cancelar
             </button>
             <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold transition-colors disabled:opacity-60 flex items-center justify-center gap-2">
+              className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-white text-sm font-semibold transition-colors disabled:opacity-60 flex items-center justify-center gap-2">
               {loading
                 ? <span className="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
                 : <ArrowExit24Regular className="w-4 h-4" />}

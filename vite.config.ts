@@ -9,11 +9,22 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
+    strictPort: true,
   },
   plugins: [
+    {
+      name: "skypdv-neutralino-manifest",
+      transformIndexHtml(html: string) {
+        if (mode !== "neutralino") return html;
+        return html.replace(
+          /\s*<link rel="manifest" href="\/manifest\.webmanifest" \/>/,
+          "",
+        );
+      },
+    },
     react(),
     mode === "development" && componentTagger(),
-    VitePWA({
+    mode !== "neutralino" && VitePWA({
       registerType: "prompt",
       injectRegister: null,
       includeAssets: ["favicon.ico", "robots.txt", "placeholder.svg", "icons/*.png"],
@@ -122,6 +133,9 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      ...(mode === "neutralino"
+        ? { "virtual:pwa-register": path.resolve(__dirname, "./src/neutralino-pwa-register.ts") }
+        : {}),
     },
   },
 }));

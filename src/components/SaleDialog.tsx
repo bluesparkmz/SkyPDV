@@ -96,6 +96,13 @@ export function SaleDialog({ open, onOpenChange, items, subtotal, onSuccess }: S
     try {
       const sale = await createSale.mutateAsync(saleData);
 
+      // A venda local já foi confirmada. Hardware não deve bloquear o caixa.
+      onSuccess();
+      onOpenChange(false);
+      setAmountPaid("");
+      setPaymentMethodId("");
+      setChangeStatus("given");
+
       // Recibo via plugin local (WebSocket) — tenta conectar se necessário
       try {
         const receiptContent = formatSaleReceipt(sale, { terminal });
@@ -119,12 +126,6 @@ export function SaleDialog({ open, onOpenChange, items, subtotal, onSuccess }: S
         toast.error(`Erro ao comunicar com impressora: ${error?.message || error}`, { duration: 6000 });
       }
 
-      onSuccess();
-      onOpenChange(false);
-      // Reset form
-      setAmountPaid("");
-      setPaymentMethodId("");
-      setChangeStatus("given");
     } catch (error) {
       // Error handled by mutation
     }

@@ -3,7 +3,7 @@
   "applicationId": "com.bluesparkmz.skypdv",
   "version": "1.0.0",
   "defaultMode": "window",
-  "port": 0,
+  "port": 9000,
   "documentRoot": "/dist/",
   "url": "/",
   "enableServer": true,
@@ -12,13 +12,15 @@
   "modes": {
     "window": {
       "title": "SkyPDV",
+      "icon": "/public/icons/icon-512x512.png",
       "width": 1200,
       "height": 800,
       "minWidth": 900,
       "minHeight": 600,
       "center": true,
       "resizable": true,
-      "fullscreen": false
+      "fullscreen": false,
+      "enableInspector": false
     }
   },
   "cli": {
@@ -31,8 +33,8 @@
     },
     "hostProject": {
       "projectPath": "/",
-      "devCommand": "npm run dev",
-      "buildCommand": "npm run build",
+      "devCommand": "npm run dev -- --mode neutralino",
+      "buildCommand": "npm run build -- --mode neutralino",
       "buildPath": "/dist/"
     },
     "binaryVersion": "6.9.0"

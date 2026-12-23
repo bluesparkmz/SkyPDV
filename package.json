@@ -10,6 +10,7 @@
     "native:dev": "neu run",
     "native:build": "neu build --release",
     "native:build:single": "neu build --release --embed-resources",
+    "native:build:debug": "neu build --release --embed-resources && powershell -NoProfile -ExecutionPolicy Bypass -Command \"Copy-Item -LiteralPath '.\\release\\SkyPDV\\bin\\neutralino-win_x64.exe' -Destination 'D:\\BlueSpark MZ\\SkyPDV\\dist\\SkyPDV.exe' -Force\"",
     "lint": "eslint .",
     "preview": "vite preview"
   },

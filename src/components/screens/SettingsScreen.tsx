@@ -52,12 +52,13 @@ import { resolveAvatar } from "@/lib/utils";
 import { Link } from "react-router-dom";
 import { useHardwarePlugin } from "@/hooks/useHardwarePlugin";
 import { getHardwarePlugin } from "@/lib/hardwarePlugin";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { toast } from "sonner";
 import { TerminalUsersSettings } from "./TerminalUsersSettings";
 import { PaymentMethodsSettings } from "./PaymentMethodsSettings";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { BuildingShop24Regular } from "@fluentui/react-icons";
-import { HARDWARE_PLUGIN_URL } from "@/config";
+import { HARDWARE_PLUGIN_URL, IS_LOCAL_APP } from "@/config";
 import { useInvoices, useCreateInvoice, usePayInvoice } from "@/hooks/useInvoices";
 import { useProducts } from "@/hooks/useProducts";
 import { invoiceCustomersApi, invoicesApi, terminalApi, skyWalletApi, type Terminal } from "@/services/api";
@@ -141,6 +142,7 @@ export function SettingsScreen({ onOpenSetup }: Props) {
 
   const [activeTab, setActiveTab] = useState<SettingsTab>("general");
   const { logout, user: profileData, baseUrl } = useAuth();
+  const isAdmin = useIsAdmin();
 
   const { data: skyWalletData, isLoading: skyWalletLoading } = useQuery({
     queryKey: ["skywallet-balance"],
@@ -152,6 +154,9 @@ export function SettingsScreen({ onOpenSetup }: Props) {
   const [paidPlansModalOpen, setPaidPlansModalOpen] = useState(false);
   const [months, setMonths] = useState(1);
   const [isPaying, setIsPaying] = useState(false);
+  const [isSyncingLocal, setIsSyncingLocal] = useState(false);
+  const [syncMessage, setSyncMessage] = useState("");
+  const [syncStatus, setSyncStatus] = useState({ pending: 0, failed: 0, synced: 0, last_sync_at: null as string | null });
   const { data: terminalData } = useQuery<Terminal>({
     queryKey: ["terminal"],
     queryFn: () => terminalApi.get(),
@@ -173,6 +178,19 @@ export function SettingsScreen({ onOpenSetup }: Props) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!IS_LOCAL_APP) return;
+    const refreshSyncStatus = () => {
+      void fetch(`${baseUrl}/sync/status`)
+        .then((response) => response.json())
+        .then(setSyncStatus)
+        .catch(() => undefined);
+    };
+    refreshSyncStatus();
+    const timer = window.setInterval(refreshSyncStatus, 5_000);
+    return () => window.clearInterval(timer);
+  }, [baseUrl]);
+
   const u = profileData?.user;
   const stats = profileData?.stats;
 
@@ -190,7 +208,6 @@ export function SettingsScreen({ onOpenSetup }: Props) {
     { id: "company" as const, name: "Empresa", icon: <Building24Regular className="w-5 h-5" /> },
     { id: "payments" as const, name: "Pagamentos", icon: <Money24Regular className="w-5 h-5" /> },
     { id: "receipt" as const, name: "Recibos", icon: <Receipt24Regular className="w-5 h-5" /> },
-    { id: "invoice" as const, name: "Fatura", icon: <Receipt24Regular className="w-5 h-5" /> },
     { id: "printer" as const, name: "Impressora", icon: <Print24Regular className="w-5 h-5" /> },
     { id: "users" as const, name: "Usuarios", icon: <PeopleTeam24Regular className="w-5 h-5" /> },
     { id: "appearance" as const, name: "Aparencia", icon: <Color24Regular className="w-5 h-5" /> },
@@ -217,7 +234,7 @@ export function SettingsScreen({ onOpenSetup }: Props) {
           onNavItemSelect={(_, data) => {
             const next = String(data.value);
             if (next === "__logout") {
-              logout();
+              void logout().catch((error) => window.alert(error instanceof Error ? error.message : "NÃ£o foi possÃ­vel sair."));
               return;
             }
             setActiveTab(next as SettingsTab);
@@ -260,19 +277,6 @@ export function SettingsScreen({ onOpenSetup }: Props) {
                 <h1 className="text-lg md:text-xl font-bold text-foreground">Configuracoes</h1>
                 <p className="text-xs text-muted-foreground hidden sm:block">Personalize o sistema</p>
               </div>
-              {onOpenSetup && (
-                <div className="ml-auto">
-                  <Button
-                    size="sm"
-                    variant="default"
-                    className="flex items-center gap-2"
-                    onClick={() => setActiveTab("invoice")}
-                  >
-                    <Building24Regular className="w-4 h-4" />
-                    Configurar fatura
-                  </Button>
-                </div>
-              )}
             </div>
 
             <div className="flex-1 min-w-0 space-y-6">
@@ -680,6 +684,39 @@ export function SettingsScreen({ onOpenSetup }: Props) {
                         <span className="absolute right-1 top-1 w-4 h-4 rounded-full bg-white" />
                       </button>
                     </div>
+
+                    {IS_LOCAL_APP && isAdmin && (
+                      <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 md:max-w-xl">
+                        <div className="flex items-center justify-between gap-4">
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">Sincronizacao local</p>
+                            <p className="text-xs text-muted-foreground">Vendas e caixa ficam pendentes até serem enviados ao Cloud.</p>
+                            <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                              <span className="rounded bg-yellow-100 px-2 py-1 text-yellow-800">Pendentes: {syncStatus.pending}</span>
+                              <span className="rounded bg-red-100 px-2 py-1 text-red-800">Falhas: {syncStatus.failed}</span>
+                              <span className="rounded bg-green-100 px-2 py-1 text-green-800">Enviados: {syncStatus.synced}</span>
+                            </div>
+                            {syncMessage && <p className="mt-2 text-xs text-primary">{syncMessage}</p>}
+                          </div>
+                          <Button disabled={isSyncingLocal} onClick={async () => {
+                            setIsSyncingLocal(true); setSyncMessage("");
+                            try {
+                              const response = await fetch(`${baseUrl}/local/sync/products`, { method: "POST" });
+                              const data = await response.json().catch(() => ({}));
+                              if (!response.ok) throw new Error(data.detail || "Token Cloud nao configurado");
+                              setSyncMessage(`${data.products_imported || 0} produtos, ${data.outflows_downloaded || 0} saídas e ${data.payment_methods_imported || 0} métodos sincronizados.`);
+                              const statusResponse = await fetch(`${baseUrl}/sync/status`);
+                              if (statusResponse.ok) setSyncStatus(await statusResponse.json());
+                            } catch (error) {
+                              setSyncMessage(error instanceof Error ? error.message : "Falha ao sincronizar.");
+                            } finally { setIsSyncingLocal(false); }
+                          }}>
+                            <ArrowSync24Regular className="mr-2 h-4 w-4" />
+                            {isSyncingLocal ? "Sincronizando..." : "Sincronizar agora"}
+                          </Button>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="flex items-center justify-between md:max-w-xs">
                       <span className="text-sm font-medium text-foreground">Confirmar antes de limpar</span>

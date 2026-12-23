@@ -15,7 +15,7 @@ class HardwarePluginClient {
   }> = new Map();
 
   constructor(port: number = 8000) {
-    this.url = `ws://localhost:${port}/ws`;
+    this.url = `ws://127.0.0.1:${port}/ws`;
   }
 
   /**
@@ -182,6 +182,16 @@ class HardwarePluginClient {
    */
   async openCashDrawer(port?: string): Promise<{ success: boolean; message?: string; error?: string }> {
     try {
+      if (!port) {
+        const savedPrinter = typeof window !== 'undefined' ? localStorage.getItem("skypdv_selected_printer") : null;
+        if (savedPrinter) {
+          try {
+            await this.setPrinter(savedPrinter);
+          } catch {
+            // A API ainda tentará usar a impressora padrão do Windows.
+          }
+        }
+      }
       const response = await this.request('open_drawer', port ? { port } : {});
       return {
         success: response.success || false,

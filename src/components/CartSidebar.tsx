@@ -281,7 +281,7 @@ function CartContent({
           <button
             onClick={() => setOutflowDialogOpen(true)}
             disabled={items.length === 0}
-            className="fluent-button bg-orange-500 hover:bg-orange-600 text-white py-2.5 font-semibold transition-colors text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="fluent-button bg-primary hover:bg-primary/90 text-white py-2.5 font-semibold transition-colors text-xs flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ArrowExit24Regular className="w-4 h-4" />
             Registar Saída

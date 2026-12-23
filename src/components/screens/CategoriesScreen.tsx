@@ -246,14 +246,6 @@ export function CategoriesScreen() {
                                                 <Print24Regular className="w-4 h-4" />
                                             </button>
                                             <button
-                                                onClick={() => handleExport("csv", category.name)}
-                                                disabled={isExporting}
-                                                className="p-2 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
-                                                title={`Exportar produtos de ${category.name} em CSV`}
-                                            >
-                                                <ArrowDownload24Regular className="w-4 h-4" />
-                                            </button>
-                                            <button
                                                 onClick={() => {
                                                     setSelectedCategory(category);
                                                     setIsDialogOpen(true);

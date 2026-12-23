@@ -2,10 +2,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { salesApi, CreateSale, SalesParams, Sale, SaleItemUpdate } from "@/services/api";
 import { toast } from "sonner";
 
-export function useSales(params?: SalesParams) {
+export function useSales(params?: SalesParams, enabled = true) {
   return useQuery({
     queryKey: ["sales", params],
     queryFn: () => salesApi.list(params),
+    enabled,
   });
 }
 

@@ -1,5 +1,6 @@
 // Configuração base da API
-const BASE_URL = "https://skypdvmz.bluesparkmz.com";
+import { API_URL, IS_LOCAL_APP } from "@/config";
+const BASE_URL = API_URL;
 
 export class ApiError<T = unknown> extends Error {
   status: number;
@@ -132,6 +133,12 @@ async function request<T>(endpoint: string, init: RequestInit): Promise<T> {
         : `Erro na API: ${response.status} ${response.statusText}`;
     const message = translateApiError(rawMessage);
     throw new ApiError(message, response.status, response.statusText, data);
+  }
+
+  // A altera\u00e7\u00e3o local deve ser enviada imediatamente; o intervalo
+  // peri\u00f3dico fica apenas como recupera\u00e7\u00e3o caso a rede falhe.
+  if (IS_LOCAL_APP && init.method && init.method !== "GET") {
+    window.dispatchEvent(new CustomEvent("skypdv-local-changed"));
   }
 
   const contentType = response.headers.get("content-type") || "";

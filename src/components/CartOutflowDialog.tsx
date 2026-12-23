@@ -137,8 +137,8 @@ export function CartOutflowDialog({
         <DialogHeader className="px-5 pt-5 pb-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-orange-500/15 flex items-center justify-center">
-                <ArrowExit24Regular className="w-5 h-5 text-orange-500" />
+              <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center">
+                <ArrowExit24Regular className="w-5 h-5 text-primary" />
               </div>
               <div>
                 <DialogTitle className="text-base font-semibold">Registar como Saída</DialogTitle>
@@ -162,7 +162,7 @@ export function CartOutflowDialog({
           <div className="rounded-lg bg-secondary/50 border border-border p-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-foreground">Itens a Retirar</span>
-              <span className="text-[11px] font-medium text-orange-600 dark:text-orange-400">
+              <span className="text-[11px] font-medium text-primary">
                 {items.length} {items.length === 1 ? "produto" : "produtos"} ({totalQuantity.toFixed(items.some(i => i.allow_decimal_quantity) ? 2 : 0)} un.)
               </span>
             </div>
@@ -187,7 +187,7 @@ export function CartOutflowDialog({
             <select
               value={reason}
               onChange={(e) => handleReasonChange(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
             >
               {PRODUCT_REASONS.map((r) => (
                 <option key={r.value} value={r.value}>
@@ -201,7 +201,7 @@ export function CartOutflowDialog({
                 placeholder="Descreva o motivo (ex: cafetaria, amostra, comida funcionário)..."
                 value={customReason}
                 onChange={(e) => setCustomReason(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 maxLength={60}
                 required
               />
@@ -219,7 +219,7 @@ export function CartOutflowDialog({
                 placeholder="Ex: Cozinha, Cafetaria..."
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 maxLength={80}
               />
             </div>
@@ -228,7 +228,7 @@ export function CartOutflowDialog({
               <select
                 value={storageLocation}
                 onChange={(e) => setStorageLocation(e.target.value as typeof storageLocation)}
-                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               >
                 <option value="balcao">Balcão</option>
                 <option value="armazem">Armazém</option>
@@ -247,7 +247,7 @@ export function CartOutflowDialog({
               placeholder="Ex: Retirado para uso matinal..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 resize-none"
+              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
             />
           </div>
 
@@ -271,7 +271,7 @@ export function CartOutflowDialog({
             <button
               type="submit"
               disabled={loading || items.length === 0}
-              className="flex-1 py-2.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+              className="flex-1 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-white text-sm font-semibold transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {loading ? (
                 <span className="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />

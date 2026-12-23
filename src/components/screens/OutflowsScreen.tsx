@@ -66,6 +66,14 @@ const REASON_LABELS: Record<string, string> = {
   outro: "Outro",
 };
 
+function visibleOutflowNotes(notes: string | null | undefined): string | null {
+  const visible = String(notes || "")
+    .replace(/(?:^|\s)(?:cloud_outflow|offline_operation):\S+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return visible || null;
+}
+
 // -------------------------------------------------------------------
 // Helpers
 // -------------------------------------------------------------------
@@ -536,7 +544,7 @@ export function OutflowsScreen() {
                   >
                     <Hamburger />
                   </button>
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-500 text-white md:h-10 md:w-10">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-white md:h-10 md:w-10">
                     <ArrowExit24Regular className="h-5 w-5 md:h-6 md:w-6" />
                   </div>
                   <div>
@@ -553,7 +561,7 @@ export function OutflowsScreen() {
                   <button
                     onClick={handlePrintPdf}
                     disabled={isPdfLoading}
-                    className="fluent-button justify-center gap-2 px-3 border-orange-400 text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 transition-colors"
+                    className="fluent-button justify-center gap-2 px-3 border-primary/70 text-primary hover:bg-primary/10 transition-colors"
                     title="Imprimir PDF das saídas actuais"
                   >
                     <ArrowDownload24Regular
@@ -565,7 +573,7 @@ export function OutflowsScreen() {
                   <button
                     onClick={handlePrintThermal}
                     disabled={isThermalPrinting}
-                    className="fluent-button justify-center gap-2 px-3 border-orange-400 text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 transition-colors"
+                    className="fluent-button justify-center gap-2 px-3 border-primary/70 text-primary hover:bg-primary/10 transition-colors"
                     title="Imprimir relatório em texto na impressora térmica"
                   >
                     <Print24Regular className={`h-5 w-5 ${isThermalPrinting ? "animate-pulse" : ""}`} />
@@ -574,7 +582,7 @@ export function OutflowsScreen() {
 
                   <button
                     onClick={() => setDialogOpen(true)}
-                    className="fluent-button bg-orange-500 hover:bg-orange-600 text-white justify-center gap-2 px-3 font-semibold transition-colors"
+                      className="fluent-button bg-primary hover:bg-primary/90 text-white justify-center gap-2 px-3 font-semibold transition-colors"
                   >
                     <Add24Regular className="h-5 w-5" />
                     <span className="hidden sm:inline">Nova Saída</span>
@@ -642,7 +650,7 @@ export function OutflowsScreen() {
                 <div className="border-b border-border p-3 md:p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-2">
                     <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-                      <ArrowExit24Regular className="h-4 w-4 text-orange-500" />
+                      <ArrowExit24Regular className="h-4 w-4 text-primary" />
                       Registos — {viewTitle}
                     </h3>
                     <span className="rounded-full px-2 py-0.5 text-xs bg-muted text-muted-foreground font-medium">
@@ -659,7 +667,7 @@ export function OutflowsScreen() {
                         placeholder="Pesquisar saídas..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-secondary border border-border text-xs focus:outline-none focus:ring-1 focus:ring-orange-400"
+                        className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-secondary border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary"
                       />
                     </div>
 
@@ -667,7 +675,7 @@ export function OutflowsScreen() {
                     <select
                       value={selectedReason}
                       onChange={(e) => setSelectedReason(e.target.value)}
-                      className="px-2.5 py-1.5 rounded-lg bg-secondary border border-border text-xs focus:outline-none focus:ring-1 focus:ring-orange-400"
+                        className="px-2.5 py-1.5 rounded-lg bg-secondary border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary"
                     >
                       <option value="all">Todos os motivos</option>
                       <option value="consumo_interno">Consumo interno</option>
@@ -682,7 +690,7 @@ export function OutflowsScreen() {
                     <select
                       value={selectedLocation}
                       onChange={(e) => setSelectedLocation(e.target.value)}
-                      className="px-2.5 py-1.5 rounded-lg bg-secondary border border-border text-xs focus:outline-none focus:ring-1 focus:ring-orange-400"
+                        className="px-2.5 py-1.5 rounded-lg bg-secondary border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary"
                     >
                       <option value="all">Todos os locais</option>
                       <option value="balcao">Balcão</option>
@@ -699,13 +707,13 @@ export function OutflowsScreen() {
                   </div>
                 ) : filteredOutflows.length === 0 ? (
                   <div className="p-12 text-center text-muted-foreground space-y-3">
-                    <div className="w-12 h-12 rounded-full bg-orange-500/10 flex items-center justify-center mx-auto text-orange-500">
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto text-primary">
                       <ArrowExit24Regular className="h-6 w-6" />
                     </div>
                     <p className="text-sm font-medium">Nenhuma saída registada para este filtro.</p>
                     <button
                       onClick={() => setDialogOpen(true)}
-                      className="fluent-button bg-orange-500 hover:bg-orange-600 text-white inline-flex gap-2 px-4 font-semibold text-xs transition-colors"
+                      className="fluent-button bg-primary hover:bg-primary/90 text-white inline-flex gap-2 px-4 font-semibold text-xs transition-colors"
                     >
                       <Add24Regular className="h-4 w-4" />
                       Registar Nova Saída
@@ -746,6 +754,7 @@ export function OutflowsScreen() {
                         {filteredOutflows.map((outflow) => {
                           const isProduct = outflow.outflow_type === "product";
                           const product = outflow.product_id ? productsById.get(outflow.product_id) : undefined;
+                          const visibleNotes = visibleOutflowNotes(outflow.notes);
                           const quantity = Number(outflow.quantity || 0);
                           const isKg = Boolean(product?.allow_decimal_quantity);
                           const productValue = quantity * Number(product?.price || 0);
@@ -795,9 +804,9 @@ export function OutflowsScreen() {
                                 <div className="text-xs font-medium text-foreground">
                                   {outflow.product_name || outflow.title}
                                 </div>
-                                {outflow.notes && (
+                                {visibleNotes && (
                                   <div className="text-[11px] text-muted-foreground truncate max-w-xs">
-                                    {outflow.notes}
+                                    {visibleNotes}
                                   </div>
                                 )}
                               </td>

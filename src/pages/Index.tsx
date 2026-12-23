@@ -1,19 +1,22 @@
 import { FluentProvider, webDarkTheme, webLightTheme } from "@fluentui/react-components";
-import { useTheme } from "next-themes";
+import { ThemeProvider, useTheme } from "next-themes";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { SkyPDV } from "@/components/SkyPDV";
 import { Login } from "@/components/Login";
 import { LandingPage } from "@/components/LandingPage";
+import { NativeLandingPage } from "@/components/NativeLandingPage";
 import { terminalApi, ApiError } from "@/services/api";
 import { TerminalSetup } from "@/components/TerminalSetup";
+import { IS_LOCAL_APP, IS_NEUTRALINO_APP } from "@/config";
 
 const AppContent = () => {
   const { resolvedTheme } = useTheme();
   const { isAuthenticated, isLoading } = useAuth();
   const [setupNonce, setSetupNonce] = useState(0);
   const [showLogin, setShowLogin] = useState(false);
+  const isNeutralino = IS_NEUTRALINO_APP;
 
   const terminalQuery = useQuery({
     queryKey: ["terminal", setupNonce],
@@ -33,8 +36,19 @@ const AppContent = () => {
     );
   }
 
+  const devLogin = IS_LOCAL_APP && new URLSearchParams(window.location.search).get("dev-login") === "1";
+  if (devLogin) return <Login />;
+
   if (!isAuthenticated) {
-    return showLogin ? <Login /> : <LandingPage onLoginClick={() => setShowLogin(true)} />;
+    return showLogin ? (
+      <Login />
+    ) : isNeutralino ? (
+      <NativeLandingPage onLoginClick={() => setShowLogin(true)} />
+    ) : (
+      <ThemeProvider attribute="class" forcedTheme="light" enableSystem={false}>
+        <LandingPage onLoginClick={() => setShowLogin(true)} />
+      </ThemeProvider>
+    );
   }
 
   const terminalNotSetup =

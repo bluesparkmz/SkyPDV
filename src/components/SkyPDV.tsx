@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
+import { storage as neutralinoStorage } from "@neutralinojs/lib";
 import { useTheme } from "next-themes";
 import {
   Money24Regular,
@@ -47,6 +48,7 @@ import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { Product } from "@/services/api";
 import { CartItem } from "@/types/product";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -58,6 +60,7 @@ import {
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { inventoryApi, terminalApi, configApi } from "@/services/api";
+import { IS_NEUTRALINO_APP } from "@/config";
 
 import { Screen } from "@/types/screen";
 
@@ -80,19 +83,42 @@ export function SkyPDV() {
   const [cashRegisterDialogOpen, setCashRegisterDialogOpen] = useState(false);
   const [showSetup, setShowSetup] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
-  const [darkPromoOpen, setDarkPromoOpen] = useState(() => {
-    try {
-      return localStorage.getItem("skypdv_dark_mode_promo_seen") !== "1";
-    } catch {
-      return false;
-    }
-  });
+  const [darkPromoOpen, setDarkPromoOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadDarkPromoPreference = async () => {
+      const key = "skypdv_dark_mode_promo_seen";
+      let seen = false;
+      try {
+        seen = localStorage.getItem(key) === "1";
+      } catch {
+        // O armazenamento nativo abaixo continua sendo tentado no Neutralino.
+      }
+      if ((window as any).NL_MODE) {
+        try {
+          seen = (await neutralinoStorage.getData(key)) === "1";
+        } catch {
+          // Usa o localStorage como fallback durante o desenvolvimento/web.
+        }
+      }
+      if (active) setDarkPromoOpen(!seen);
+    };
+    void loadDarkPromoPreference();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const dismissDarkPromo = () => {
+    const key = "skypdv_dark_mode_promo_seen";
     setDarkPromoOpen(false);
     try {
-      localStorage.setItem("skypdv_dark_mode_promo_seen", "1");
+      localStorage.setItem(key, "1");
     } catch {}
+    if ((window as any).NL_MODE) {
+      void neutralinoStorage.setData(key, "1").catch(() => undefined);
+    }
   };
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallCard, setShowInstallCard] = useState(false);
@@ -136,6 +162,10 @@ export function SkyPDV() {
 
   // PWA install prompt handling
   useEffect(() => {
+    if (IS_NEUTRALINO_APP) {
+      setShowInstallCard(false);
+      return;
+    }
     const isStandalone =
       (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
       // @ts-ignore
@@ -694,8 +724,15 @@ export function SkyPDV() {
               {/* Products Grid */}
               <div className="flex-1 overflow-auto windows-scrollbar pb-16 lg:pb-0">
                 {productsLoading ? (
-                  <div className="flex flex-col items-center justify-center h-48 text-muted-foreground">
-                    <p className="text-sm">Carregando produtos...</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2 md:gap-3" aria-label="Carregando produtos">
+                    {Array.from({ length: 6 }).map((_, index) => (
+                      <div key={index} className="rounded-xl border border-border bg-card p-3 space-y-3">
+                        <Skeleton className="mx-auto h-20 w-20 rounded-lg" />
+                        <Skeleton className="mx-auto h-4 w-3/4" />
+                        <Skeleton className="mx-auto h-4 w-1/2" />
+                        <Skeleton className="mx-auto h-3 w-2/3" />
+                      </div>
+                    ))}
                   </div>
                 ) : (
                   <>
@@ -848,4 +885,3 @@ export function SkyPDV() {
     </div>
   );
 }
-

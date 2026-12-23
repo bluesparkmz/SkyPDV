@@ -275,7 +275,7 @@ export default function ManagerPage() {
             </Button>
             <Button
               onClick={() => {
-                logout();
+                void logout().catch((error) => window.alert(error instanceof Error ? error.message : "NÃ£o foi possÃ­vel sair."));
                 setAccess("login");
               }}
             >
@@ -312,7 +312,7 @@ export default function ManagerPage() {
               size="icon"
               aria-label="Sair"
               onClick={() => {
-                logout();
+                void logout().catch((error) => window.alert(error instanceof Error ? error.message : "NÃ£o foi possÃ­vel sair."));
                 setAccess("login");
               }}
             >

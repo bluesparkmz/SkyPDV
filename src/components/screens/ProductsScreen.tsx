@@ -40,7 +40,8 @@ import { SupplyProductDialog } from "@/components/SupplyProductDialog";
 import { useCategories } from "@/hooks/useCategories";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useCreateProduct, useDeleteProduct, useProducts, useUpdateProduct } from "@/hooks/useProducts";
-import { dashboardApi, Product } from "@/services/api";
+import { categoriesApi, dashboardApi, Product } from "@/services/api";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const DEFAULT_EMOJI = "📦";
 
@@ -90,6 +91,7 @@ export function ProductsScreen() {
   const [bulkAction, setBulkAction] = useState<"delete" | "disable-stock" | "enable-stock" | "move" | "">("");
   const [bulkCategory, setBulkCategory] = useState("all");
   const [isRunningBulkAction, setIsRunningBulkAction] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState<string | null>(null);
 
   // Context menu state
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; product: Product } | null>(null);
@@ -135,6 +137,7 @@ export function ProductsScreen() {
     category: selectedCategory !== "all" ? selectedCategory : undefined,
     limit: 1000,
   });
+  const { data: inventoryProducts = [] } = useProducts({ limit: 1000 });
   const { data: categoriesList = [] } = useCategories();
 
   const createProduct = useCreateProduct();
@@ -236,8 +239,8 @@ export function ProductsScreen() {
     setIsDialogOpen(true);
   };
 
-  // Fetch all products for StockOperationDialog
-  const allProducts = products;
+  // Fetch all products for StockOperationDialog and stock totals.
+  const allProducts = inventoryProducts;
 
   const toggleProductSelection = (productId: number) => {
     setSelectedProductIds((prev) =>
@@ -310,6 +313,7 @@ export function ProductsScreen() {
 
   const handlePrintProducts = async () => {
     try {
+      setExportingPdf("all");
       const { blob, filename } = await dashboardApi.downloadProductsPdf();
       const url = window.URL.createObjectURL(blob);
       const anchor = document.createElement("a");
@@ -321,6 +325,27 @@ export function ProductsScreen() {
       window.URL.revokeObjectURL(url);
     } catch (error: any) {
       toast.error(error?.message || "Falha ao gerar o PDF");
+    } finally {
+      setExportingPdf(null);
+    }
+  };
+
+  const handlePrintCategoryProducts = async (category: string) => {
+    try {
+      setExportingPdf(category);
+      const { blob, filename } = await categoriesApi.downloadProductsPdf(category);
+      const url = window.URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = filename || `produtos-${category}.pdf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error: any) {
+      toast.error(error?.message || "Falha ao gerar o PDF da categoria");
+    } finally {
+      setExportingPdf(null);
     }
   };
 
@@ -339,13 +364,35 @@ export function ProductsScreen() {
       }
     : null;
 
-  const summary = useMemo(() => {
-    const tracked = products.filter((product) => product.is_active && product.track_stock !== false).length;
-    const untracked = products.filter((product) => product.is_active && product.track_stock === false).length;
-    const fastfood = products.filter((product) => product.is_active && product.is_fastfood).length;
+  const stockSummary = useMemo(() => {
+    const categories = new Map<string, { quantity: number; value: number; products: number }>();
+    let totalQuantity = 0;
+    let totalValue = 0;
 
-    return { tracked, untracked, fastfood };
-  }, [products]);
+    inventoryProducts
+      .filter((product) => product.is_active && product.track_stock !== false)
+      .forEach((product) => {
+        const quantity = product.inventory ? Number.parseFloat(product.inventory.quantity || "0") : 0;
+        const value = quantity * Number.parseFloat(product.price || "0");
+        const category = product.category?.trim() || "Sem categoria";
+        const current = categories.get(category) || { quantity: 0, value: 0, products: 0 };
+        current.quantity += quantity;
+        current.value += value;
+        current.products += 1;
+        categories.set(category, current);
+        totalQuantity += quantity;
+        totalValue += value;
+      });
+
+    return {
+      totalQuantity,
+      totalValue,
+      categories: [...categories.entries()].sort((a, b) => b[1].value - a[1].value),
+    };
+  }, [inventoryProducts]);
+
+  const formatMoney = (value: number) =>
+    `${value.toLocaleString("pt-MZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MT`;
 
   return (
     <>
@@ -389,13 +436,12 @@ export function ProductsScreen() {
                 </div>
                 <div>
                   <h1 className="text-lg font-bold text-foreground md:text-2xl">Produtos</h1>
-                  <p className="hidden text-xs text-muted-foreground sm:block md:text-sm">Gerencie seu catalogo no mesmo padrao operacional do sistema.</p>
                 </div>
               </div>
               <div className="flex gap-2">
-                <button onClick={handlePrintProducts} className="fluent-button justify-center gap-2 px-3">
+                <button onClick={handlePrintProducts} className="fluent-button justify-center gap-2 px-3" title="Imprimir todos os produtos">
                   <Print24Regular className="h-5 w-5" />
-                  <span className="hidden sm:inline">Imprimir</span>
+                  <span className="hidden sm:inline">Imprimir todos</span>
                 </button>
                 <button onClick={() => setIsBulkImportOpen(true)} className="fluent-button justify-center gap-2 px-3">
                   <ArrowUpload24Regular className="h-5 w-5" />
@@ -414,19 +460,50 @@ export function ProductsScreen() {
           </div>
 
           <div className="windows-scrollbar flex-1 overflow-auto p-3 md:p-6">
-            <div className="mb-6 grid gap-3 md:grid-cols-3">
+            <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="fluent-card p-4">
-                <p className="text-xs text-muted-foreground md:text-sm">Produtos com estoque</p>
-                <p className="mt-1 text-xl font-bold text-foreground md:text-2xl">{summary.tracked}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs text-muted-foreground md:text-sm">Saldo total disponível</p>
+                  <button
+                    type="button"
+                    onClick={handlePrintProducts}
+                    disabled={exportingPdf !== null}
+                    className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-primary disabled:cursor-wait disabled:opacity-50"
+                    title="Imprimir PDF de todos os produtos"
+                    aria-label="Imprimir PDF de todos os produtos"
+                  >
+                    <Print24Regular className="h-5 w-5" />
+                  </button>
+                </div>
+                <p className="mt-1 text-xl font-bold text-primary md:text-2xl">{formatMoney(stockSummary.totalValue)}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {stockSummary.totalQuantity.toLocaleString("pt-MZ", { maximumFractionDigits: 3 })} unidades em estoque
+                </p>
               </div>
-              <div className="fluent-card p-4">
-                <p className="text-xs text-muted-foreground md:text-sm">Produtos sem controle</p>
-                <p className="mt-1 text-xl font-bold text-foreground md:text-2xl">{summary.untracked}</p>
-              </div>
-              <div className="fluent-card p-4">
-                <p className="text-xs text-muted-foreground md:text-sm">Disponiveis no Fastfood</p>
-                <p className="mt-1 text-xl font-bold text-foreground md:text-2xl">{summary.fastfood}</p>
-              </div>
+              {stockSummary.categories.map(([category, data]) => (
+                <div key={category} className="fluent-card p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-xs text-muted-foreground md:text-sm">Saldo — {category}</p>
+                    <div className="flex items-center gap-1">
+                      <span className="text-xs text-muted-foreground">{data.products} prod.</span>
+                      <button
+                        type="button"
+                        onClick={() => handlePrintCategoryProducts(category)}
+                        disabled={exportingPdf !== null}
+                        className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-primary disabled:cursor-wait disabled:opacity-50"
+                        title={`Imprimir PDF dos produtos de ${category}`}
+                        aria-label={`Imprimir PDF dos produtos de ${category}`}
+                      >
+                        <Print24Regular className="h-5 w-5" />
+                      </button>
+                    </div>
+                  </div>
+                  <p className="mt-1 text-xl font-bold text-primary md:text-2xl">{formatMoney(data.value)}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {data.quantity.toLocaleString("pt-MZ", { maximumFractionDigits: 3 })} unidades disponíveis
+                  </p>
+                </div>
+              ))}
             </div>
 
             <div className="mb-4 flex flex-col items-stretch gap-2 md:mb-6 md:gap-3 sm:flex-row sm:items-center">
@@ -513,8 +590,20 @@ export function ProductsScreen() {
             </div>
 
             {productsLoading && (
-              <div className="flex h-48 items-center justify-center text-muted-foreground">
-                <p className="text-sm">Carregando produtos...</p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Carregando produtos">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div key={index} className="fluent-card space-y-3 p-4">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="h-12 w-12 rounded-lg" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-4 w-3/4" />
+                        <Skeleton className="h-3 w-1/2" />
+                      </div>
+                    </div>
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-3 w-32" />
+                  </div>
+                ))}
               </div>
             )}
 
